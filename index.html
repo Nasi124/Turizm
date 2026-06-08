@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wanderlust — Откройте Мир</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a1628;
+    --ocean: #1a5276;
+    --sky: #2980b9;
+    --foam: #d6eaf8;
+    --sand: #f5f0e8;
+    --gold: #c9a84c;
+    --white: #ffffff;
+    --mist: rgba(255,255,255,0.08);
+    --glass: rgba(255,255,255,0.12);
+  }
+ 
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sand);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+ 
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.2rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all .4s ease;
+  }
+  nav.scrolled {
+    background: rgba(10,22,40,.92);
+    backdrop-filter: blur(16px);
+    padding: .8rem 4rem;
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; font-weight: 600; letter-spacing: .04em;
+    color: var(--white); text-decoration: none;
+  }
+  .logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,.8); text-decoration: none;
+    font-size: .875rem; letter-spacing: .06em; text-transform: uppercase;
+    font-weight: 500; transition: color .3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold); color: var(--ink) !important;
+    padding: .55rem 1.4rem; border-radius: 2px;
+    font-weight: 500 !important;
+  }
+  .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .burger span { width: 24px; height: 2px; background: white; transition: all .3s; }
+ 
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 40%, #1a5276 70%, #0d6e8a 100%);
+  }
+  .hero-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 60% 40%, rgba(41,128,185,.35) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 20% 80%, rgba(201,168,76,.15) 0%, transparent 50%);
+  }
+  .hero-scene {
+    position: absolute; inset: 0; overflow: hidden;
+  }
+  /* Mountain silhouettes */
+  .mountain {
+    position: absolute; bottom: 0;
+    clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  }
+  .m1 { width: 55%; left: -5%; height: 55%; background: rgba(10,22,40,.7); }
+  .m2 { width: 50%; left: 20%; height: 65%; background: rgba(10,22,40,.85); }
+  .m3 { width: 45%; right: -5%; height: 50%; background: rgba(10,22,40,.6); }
+  .m4 { width: 35%; left: 10%; height: 40%; background: rgba(15,30,55,.9); }
+  .m5 { width: 30%; right: 15%; height: 42%; background: rgba(15,30,55,.75); }
+  /* Snow caps */
+  .m2::after {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 40px solid transparent;
+    border-right: 40px solid transparent;
+    border-bottom: 70px solid rgba(214,234,248,.6);
+  }
+  /* Stars */
+  .stars { position: absolute; inset: 0; }
+  .star {
+    position: absolute; border-radius: 50%;
+    background: white; animation: twinkle 3s infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .2; } to { opacity: .9; } }
+  /* Aurora */
+  .aurora {
+    position: absolute; top: 5%; left: 0; right: 0; height: 40%;
+    background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(64,224,208,.06) 30%,
+      rgba(41,128,185,.1) 50%,
+      rgba(126,211,33,.06) 70%,
+      transparent 100%);
+    animation: aurora-drift 8s ease-in-out infinite alternate;
+    filter: blur(20px);
+  }
+  @keyframes aurora-drift {
+    from { transform: translateX(-5%) scaleY(1); opacity: .6; }
+    to   { transform: translateX(5%) scaleY(1.3); opacity: 1; }
+  }
+ 
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center; padding: 0 1.5rem;
+    animation: fadeUp .9s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: .75rem; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.2rem;
+    border-bottom: 1px solid rgba(201,168,76,.4); padding-bottom: .4rem;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    font-weight: 300; line-height: 1.05;
+    color: var(--white); margin-bottom: 1.5rem;
+    letter-spacing: -.01em;
+  }
+  h1 em { font-style: italic; color: var(--gold); }
+  .hero-sub {
+    font-size: 1.05rem; color: rgba(255,255,255,.65);
+    max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.7;
+    font-weight: 300;
+  }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--gold); color: var(--ink);
+    padding: .9rem 2.2rem; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: .875rem;
+    font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+    border-radius: 2px; text-decoration: none;
+    transition: all .3s; display: inline-block;
+  }
+  .btn-primary:hover { background: #e0ba58; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(201,168,76,.4); }
+  .btn-ghost {
+    background: transparent; color: var(--white);
+    padding: .9rem 2.2rem; border: 1px solid rgba(255,255,255,.35);
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: .875rem; font-weight: 500; letter-spacing: .08em;
+    text-transform: uppercase; border-radius: 2px; text-decoration: none;
+    transition: all .3s; display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    color: rgba(255,255,255,.4); font-size: .7rem; letter-spacing: .15em;
+    text-transform: uppercase; animation: bounce 2s infinite;
+  }
+  .scroll-hint svg { width: 20px; opacity: .5; }
+  @keyframes bounce {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(6px); }
+  }
+ 
+  /* ── SEARCH BAR ── */
+  .search-bar {
+    position: relative; z-index: 10;
+    max-width: 900px; margin: -2.5rem auto 0;
+    background: white; border-radius: 4px;
+    box-shadow: 0 20px 60px rgba(10,22,40,.15);
+    padding: 1.5rem 2rem;
+    display: grid; grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 1rem; align-items: end;
+  }
+  .search-field label {
+    display: block; font-size: .7rem; letter-spacing: .12em;
+    text-transform: uppercase; color: #8a9bb0; margin-bottom: .4rem;
+  }
+  .search-field input, .search-field select {
+    width: 100%; border: none; border-bottom: 1px solid #e0e7ef;
+    padding: .4rem 0; font-family: 'DM Sans', sans-serif;
+    font-size: .95rem; color: var(--ink); background: transparent;
+    outline: none; transition: border-color .3s;
+  }
+  .search-field input:focus, .search-field select:focus {
+    border-color: var(--sky);
+  }
+ 
+  /* ── SECTIONS ── */
+  section { padding: 6rem 4rem; }
+  .section-label {
+    font-size: .72rem; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: .8rem;
+  }
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 300;
+    line-height: 1.15; color: var(--ink);
+  }
+  h2 em { font-style: italic; color: var(--sky); }
+  .section-intro {
+    max-width: 520px; color: #5a6a7e; line-height: 1.75;
+    font-size: .95rem; margin-top: .8rem;
+  }
+  .section-head { margin-bottom: 3.5rem; }
+ 
+  /* ── DESTINATIONS ── */
+  #destinations { background: var(--sand); }
+  .filters {
+    display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 2.5rem;
+  }
+  .filter-btn {
+    padding: .5rem 1.3rem; border: 1px solid #d0dae5;
+    background: transparent; border-radius: 2px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: .8rem;
+    letter-spacing: .06em; text-transform: uppercase; color: #5a6a7e;
+    transition: all .25s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--ocean); color: white; border-color: var(--ocean);
+  }
+  .dest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .dest-card {
+    border-radius: 3px; overflow: hidden;
+    background: white; box-shadow: 0 4px 20px rgba(10,22,40,.07);
+    transition: all .4s cubic-bezier(.25,.8,.25,1);
+    cursor: pointer;
+  }
+  .dest-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(10,22,40,.15); }
+  .dest-img {
+    height: 200px; position: relative; overflow: hidden;
+  }
+  .dest-img-bg {
+    width: 100%; height: 100%;
+    transition: transform .6s ease;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+  }
+  .dest-card:hover .dest-img-bg { transform: scale(1.08); }
+  .dest-badge {
+    position: absolute; top: 1rem; right: 1rem;
+    background: var(--gold); color: var(--ink);
+    font-size: .7rem; letter-spacing: .08em; text-transform: uppercase;
+    padding: .3rem .7rem; border-radius: 2px; font-weight: 500;
+  }
+  .dest-body { padding: 1.4rem; }
+  .dest-region { font-size: .7rem; letter-spacing: .15em; text-transform: uppercase; color: #8a9bb0; margin-bottom: .4rem; }
+  .dest-name { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; color: var(--ink); margin-bottom: .5rem; }
+  .dest-desc { font-size: .85rem; color: #6a7a8e; line-height: 1.65; margin-bottom: 1rem; }
+  .dest-meta { display: flex; align-items: center; justify-content: space-between; }
+  .stars-rating { color: var(--gold); font-size: .85rem; }
+  .dest-price { font-size: .85rem; color: var(--sky); font-weight: 500; }
+ 
+  /* ── TOURS ── */
+  #tours { background: var(--ink); }
+  #tours h2 { color: white; }
+  #tours .section-label { color: var(--gold); }
+  #tours .section-intro { color: rgba(255,255,255,.5); }
+  .tours-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  .tour-card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 3px; overflow: hidden;
+    transition: all .35s ease;
+  }
+  .tour-card:hover {
+    background: rgba(255,255,255,.1);
+    border-color: rgba(201,168,76,.4);
+    transform: translateY(-4px);
+  }
+  .tour-header {
+    padding: 1.8rem; border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .tour-emoji { font-size: 2.5rem; margin-bottom: .5rem; display: block; }
+  .tour-name { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 400; color: white; }
+  .tour-duration { font-size: .75rem; color: var(--gold); letter-spacing: .1em; text-transform: uppercase; margin-top: .3rem; }
+  .tour-price { text-align: right; }
+  .tour-price-amount { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--gold); line-height: 1; }
+  .tour-price-label { font-size: .7rem; color: rgba(255,255,255,.4); }
+  .tour-days { padding: 1.5rem; }
+  .day-item { display: flex; gap: .8rem; margin-bottom: 1rem; }
+  .day-num {
+    flex-shrink: 0; width: 28px; height: 28px;
+    border-radius: 50%; background: rgba(41,128,185,.3);
+    border: 1px solid rgba(41,128,185,.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .7rem; color: var(--sky); font-weight: 500;
+  }
+  .day-text { font-size: .85rem; color: rgba(255,255,255,.6); line-height: 1.5; }
+  .day-text strong { color: rgba(255,255,255,.85); font-weight: 500; }
+  .tour-footer {
+    padding: 1.2rem 1.5rem;
+    border-top: 1px solid rgba(255,255,255,.08);
+    display: flex; gap: .75rem;
+  }
+  .btn-book {
+    flex: 1; background: var(--gold); color: var(--ink);
+    border: none; padding: .75rem; border-radius: 2px;
+    font-family: 'DM Sans', sans-serif; font-size: .8rem;
+    font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+    cursor: pointer; transition: all .25s;
+  }
+  .btn-book:hover { background: #e0ba58; }
+  .btn-details {
+    background: transparent; color: rgba(255,255,255,.5);
+    border: 1px solid rgba(255,255,255,.15); padding: .75rem 1rem;
+    border-radius: 2px; font-family: 'DM Sans', sans-serif;
+    font-size: .8rem; cursor: pointer; transition: all .25s;
+  }
+  .btn-details:hover { border-color: rgba(255,255,255,.4); color: white; }
+ 
+  /* ── BLOG ── */
+  #blog { background: var(--foam); }
+  .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; }
+  .blog-card {
+    background: white; border-radius: 3px;
+    overflow: hidden; transition: all .35s;
+    cursor: pointer;
+  }
+  .blog-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(10,22,40,.12); }
+  .blog-emoji-header {
+    height: 180px; display: flex; align-items: center; justify-content: center;
+    font-size: 4.5rem; position: relative;
+  }
+  .blog-cat {
+    position: absolute; top: 1rem; left: 1rem;
+    font-size: .65rem; letter-spacing: .1em; text-transform: uppercase;
+    background: var(--sky); color: white; padding: .3rem .7rem; border-radius: 2px;
+  }
+  .blog-body { padding: 1.4rem; }
+  .blog-date { font-size: .72rem; color: #8a9bb0; margin-bottom: .5rem; letter-spacing: .05em; }
+  .blog-title { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 600; color: var(--ink); margin-bottom: .7rem; line-height: 1.3; }
+  .blog-excerpt { font-size: .85rem; color: #6a7a8e; line-height: 1.65; margin-bottom: 1rem; }
+  .blog-read { font-size: .78rem; color: var(--sky); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; transition: color .25s; }
+  .blog-read:hover { color: var(--ocean); }
+ 
+  /* ── GALLERY ── */
+  #gallery { background: var(--ink); padding: 6rem 0; }
+  #gallery .inner { padding: 0 4rem; }
+  .gallery-slider {
+    position: relative; overflow: hidden; margin-top: 3rem;
+  }
+  .gallery-track {
+    display: flex; gap: 1.5rem;
+    transition: transform .6s cubic-bezier(.25,.8,.25,1);
+    padding: 0 4rem;
+  }
+  .gallery-item {
+    flex-shrink: 0; width: 340px; height: 260px;
+    border-radius: 3px; overflow: hidden;
+    position: relative; cursor: pointer;
+  }
+  .gallery-item-bg {
+    width: 100%; height: 100%;
+    transition: transform .5s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+  }
+  .gallery-item:hover .gallery-item-bg { transform: scale(1.1); }
+  .gallery-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(10,22,40,.9));
+    opacity: 0; transition: opacity .35s;
+    display: flex; align-items: flex-end; padding: 1.2rem;
+  }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+  .gallery-caption { color: white; font-size: .9rem; font-weight: 500; }
+  .slider-nav { display: flex; justify-content: center; gap: .75rem; margin-top: 2rem; }
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,.25); cursor: pointer;
+    border: none; transition: all .3s;
+  }
+  .nav-dot.active { background: var(--gold); width: 24px; border-radius: 4px; }
+  .slider-arrows {
+    position: absolute; top: 50%; left: 0; right: 0;
+    display: flex; justify-content: space-between; padding: 0 1rem;
+    transform: translateY(-50%); pointer-events: none;
+  }
+  .arrow-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+    color: white; cursor: pointer; pointer-events: all;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .25s; font-size: 1.1rem;
+  }
+  .arrow-btn:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+ 
+  /* ── BOOKING ── */
+  #booking {
+    background: linear-gradient(135deg, #0d1b2a 0%, #1a3a5c 50%, #1a5276 100%);
+    position: relative; overflow: hidden;
+  }
+  #booking::before {
+    content: '';
+    position: absolute; top: -50%; right: -20%;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(41,128,185,.2) 0%, transparent 70%);
+  }
+  #booking h2 { color: white; }
+  #booking .section-label { color: var(--gold); }
+  #booking .section-intro { color: rgba(255,255,255,.5); }
+  .booking-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem; align-items: start; margin-top: 3.5rem; }
+  .booking-perks { display: flex; flex-direction: column; gap: 2rem; }
+  .perk { display: flex; gap: 1.2rem; align-items: flex-start; }
+  .perk-icon {
+    flex-shrink: 0; width: 48px; height: 48px;
+    border-radius: 2px; background: rgba(201,168,76,.15);
+    border: 1px solid rgba(201,168,76,.3);
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+  }
+  .perk-title { color: white; font-weight: 500; margin-bottom: .3rem; }
+  .perk-desc { color: rgba(255,255,255,.45); font-size: .85rem; line-height: 1.6; }
+  .booking-form {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 4px; padding: 2.5rem; backdrop-filter: blur(10px);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .form-group { margin-bottom: 1.4rem; }
+  .form-group label {
+    display: block; font-size: .7rem; letter-spacing: .15em;
+    text-transform: uppercase; color: rgba(255,255,255,.4); margin-bottom: .5rem;
+  }
+  .form-group input, .form-group select {
+    width: 100%; background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 2px;
+    padding: .8rem 1rem; color: white; font-family: 'DM Sans', sans-serif;
+    font-size: .9rem; outline: none; transition: border-color .3s;
+  }
+  .form-group input::placeholder { color: rgba(255,255,255,.25); }
+  .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+  .form-group select option { background: #1a3a5c; }
+  .form-error { font-size: .75rem; color: #e74c3c; margin-top: .35rem; display: none; }
+  .form-success {
+    background: rgba(46,204,113,.15); border: 1px solid rgba(46,204,113,.3);
+    border-radius: 3px; padding: 1.2rem; text-align: center;
+    color: #2ecc71; font-size: .9rem; display: none; margin-top: 1rem;
+  }
+  .btn-submit {
+    width: 100%; background: var(--gold); color: var(--ink);
+    border: none; padding: 1rem; border-radius: 2px;
+    font-family: 'DM Sans', sans-serif; font-size: .875rem;
+    font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+    cursor: pointer; transition: all .3s; margin-top: .5rem;
+  }
+  .btn-submit:hover { background: #e0ba58; transform: translateY(-1px); }
+  .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+ 
+  /* ── CONTACTS ── */
+  #contacts { background: var(--sand); }
+  .contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+  .contact-item { display: flex; gap: 1rem; margin-bottom: 2rem; align-items: flex-start; }
+  .contact-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    background: var(--ocean); border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; color: white;
+  }
+  .contact-label { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #8a9bb0; margin-bottom: .3rem; }
+  .contact-value { font-size: .95rem; color: var(--ink); font-weight: 400; }
+  .map-placeholder {
+    width: 100%; height: 300px; background:
+      linear-gradient(135deg, #d6eaf8 0%, #aed6f1 100%);
+    border-radius: 3px; margin-top: 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; border: 1px solid #b8d4e8; position: relative;
+    overflow: hidden;
+  }
+  .map-placeholder::after {
+    content: 'Карта';
+    position: absolute; bottom: 1rem; left: 1.5rem;
+    font-family: 'DM Sans', sans-serif; font-size: .8rem;
+    color: var(--ocean); letter-spacing: .1em; text-transform: uppercase;
+  }
+  .socials { display: flex; gap: .75rem; margin-top: 1.5rem; }
+  .social-btn {
+    width: 40px; height: 40px; border-radius: 2px;
+    background: var(--ocean); display: flex; align-items: center;
+    justify-content: center; color: white; text-decoration: none;
+    font-size: 1rem; transition: all .25s;
+  }
+  .social-btn:hover { background: var(--sky); transform: translateY(-2px); }
+ 
+  /* ── FOOTER ── */
+  footer {
+    background: #060e1a; padding: 3rem 4rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  footer .logo { font-size: 1.4rem; }
+  .footer-copy { font-size: .8rem; color: rgba(255,255,255,.3); }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a { font-size: .78rem; color: rgba(255,255,255,.35); text-decoration: none; transition: color .25s; }
+  .footer-links a:hover { color: var(--gold); }
+ 
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(24px); transition: all .7s cubic-bezier(.25,.8,.25,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+ 
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(10,22,40,.85);
+    backdrop-filter: blur(6px); z-index: 200;
+    display: none; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white; border-radius: 4px;
+    max-width: 480px; width: 100%; padding: 2.5rem;
+    position: relative; animation: modalIn .3s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: scale(1); } }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1rem;
+    background: none; border: none; font-size: 1.5rem;
+    cursor: pointer; color: #8a9bb0; transition: color .25s;
+  }
+  .modal-close:hover { color: var(--ink); }
+  .modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin-bottom: .5rem; }
+  .modal p { color: #6a7a8e; font-size: .9rem; line-height: 1.7; margin-bottom: 1.5rem; }
+  .modal-form input {
+    width: 100%; border: 1px solid #e0e7ef; border-radius: 2px;
+    padding: .75rem 1rem; font-family: 'DM Sans', sans-serif;
+    font-size: .9rem; outline: none; margin-bottom: 1rem; transition: border-color .3s;
+  }
+  .modal-form input:focus { border-color: var(--sky); }
+  .modal-form .btn-primary { width: 100%; }
+ 
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    nav { padding: 1rem 2rem; }
+    nav.scrolled { padding: .8rem 2rem; }
+    section { padding: 5rem 2rem; }
+    .search-bar { grid-template-columns: 1fr 1fr; margin: -1.5rem 2rem 0; }
+    .booking-layout { grid-template-columns: 1fr; gap: 3rem; }
+    .contacts-grid { grid-template-columns: 1fr; }
+    .gallery-track { padding: 0 2rem; }
+  }
+ 
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .burger { display: flex; }
+    .nav-links.open {
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; right: 0; bottom: 0; width: 260px;
+      background: rgba(10,22,40,.97); padding: 5rem 2rem 2rem;
+      gap: 2rem; z-index: 99;
+    }
+    .nav-links.open a { font-size: 1rem; }
+    section { padding: 4rem 1.5rem; }
+    .search-bar { grid-template-columns: 1fr; margin: 0 1.5rem; border-radius: 0; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; padding: 2rem 1.5rem; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+    #gallery .inner { padding: 0 1.5rem; }
+    .gallery-track { padding: 0 1.5rem; }
+    .gallery-item { width: 280px; height: 210px; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo">Wander<span>lust</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#destinations">Направления</a></li>
+    <li><a href="#tours">Туры</a></li>
+    <li><a href="#blog">Блог</a></li>
+    <li><a href="#gallery">Галерея</a></li>
+    <li><a href="#booking" class="nav-cta">Забронировать</a></li>
+  </ul>
+  <div class="burger" id="burger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+ 
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-bg hero-bg::after"></div>
+  <div class="hero-scene">
+    <div class="aurora"></div>
+    <div class="stars" id="stars"></div>
+    <div class="mountain m1"></div>
+    <div class="mountain m3"></div>
+    <div class="mountain m2"></div>
+    <div class="mountain m4"></div>
+    <div class="mountain m5"></div>
+  </div>
+  <div class="hero-content">
+    <span class="hero-eyebrow">Премиум Путешествия · с 2015</span>
+    <h1>Открой <em>Мир</em><br>Путешествий</h1>
+    <p class="hero-sub">Эксклюзивные маршруты по всем континентам. Незабываемые впечатления, безупречный сервис, честные цены.</p>
+    <div class="hero-btns">
+      <a href="#tours" class="btn-primary">Смотреть туры</a>
+      <a href="#destinations" class="btn-ghost">Направления</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Прокрутите</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</section>
+ 
+<!-- SEARCH BAR -->
+<div class="search-bar reveal">
+  <div class="search-field">
+    <label>Куда</label>
+    <input type="text" placeholder="Страна или город">
+  </div>
+  <div class="search-field">
+    <label>Дата отъезда</label>
+    <input type="date">
+  </div>
+  <div class="search-field">
+    <label>Туристы</label>
+    <select>
+      <option>1 взрослый</option>
+      <option>2 взрослых</option>
+      <option>Семья (2+2)</option>
+      <option>Группа 5+</option>
+    </select>
+  </div>
+  <button class="btn-primary" onclick="alert('Поиск туров…')">Найти</button>
+</div>
+ 
+<!-- DESTINATIONS -->
+<section id="destinations">
+  <div class="section-head reveal">
+    <div class="section-label">Популярные направления</div>
+    <h2>Куда <em>отправиться</em>?</h2>
+    <p class="section-intro">От тропических пляжей до заснеженных вершин — выберите своё идеальное путешествие.</p>
+  </div>
+  <div class="filters reveal">
+    <button class="filter-btn active" onclick="filterDest('all',this)">Все</button>
+    <button class="filter-btn" onclick="filterDest('море',this)">🏖 Море</button>
+    <button class="filter-btn" onclick="filterDest('горы',this)">⛰ Горы</button>
+    <button class="filter-btn" onclick="filterDest('города',this)">🏙 Города</button>
+    <button class="filter-btn" onclick="filterDest('бюджет',this)">💰 Бюджетно</button>
+  </div>
+  <div class="dest-grid" id="destGrid">
+  </div>
+</section>
+ 
+<!-- TOURS -->
+<section id="tours">
+  <div class="section-head reveal">
+    <div class="section-label">Готовые маршруты</div>
+    <h2 style="color:white">Наши <em style="color:#c9a84c">туры</em></h2>
+    <p class="section-intro" style="color:rgba(255,255,255,.5)">Тщательно спланированные маршруты с полным сопровождением. Остаётся только наслаждаться.</p>
+  </div>
+  <div class="tours-grid" id="toursGrid"></div>
+</section>
+ 
+<!-- BLOG -->
+<section id="blog">
+  <div class="section-head reveal">
+    <div class="section-label">Путевой журнал</div>
+    <h2>Советы <em>путешественника</em></h2>
+  </div>
+  <div class="blog-grid">
+    <div class="blog-card reveal">
+      <div class="blog-emoji-header" style="background:linear-gradient(135deg,#d6eaf8,#aed6f1)">✈️ <span class="blog-cat">Советы</span></div>
+      <div class="blog-body">
+        <div class="blog-date">15 мая 2026</div>
+        <div class="blog-title">Как путешествовать дёшево: 12 секретов экономии</div>
+        <div class="blog-excerpt">Раннее бронирование, гибкие даты, скрытые авиакомпании — рассказываем, как сэкономить до 70% на путешествиях без потери качества.</div>
+        <a href="#" class="blog-read">Читать →</a>
+      </div>
+    </div>
+    <div class="blog-card reveal reveal-delay-1">
+      <div class="blog-emoji-header" style="background:linear-gradient(135deg,#fef9e7,#fdebd0)">🎒 <span class="blog-cat">Подготовка</span></div>
+      <div class="blog-body">
+        <div class="blog-date">3 июня 2026</div>
+        <div class="blog-title">Что взять в поездку: универсальный список</div>
+        <div class="blog-excerpt">Чемодан или рюкзак? Минимализм или «на всякий случай»? Составляем идеальный список вещей для любого типа путешествия.</div>
+        <a href="#" class="blog-read">Читать →</a>
+      </div>
+    </div>
+    <div class="blog-card reveal reveal-delay-2">
+      <div class="blog-emoji-header" style="background:linear-gradient(135deg,#e8f8f5,#d5f5e3)">🌍 <span class="blog-cat">Рейтинг</span></div>
+      <div class="blog-body">
+        <div class="blog-date">1 июня 2026</div>
+        <div class="blog-title">Лучшие страны для путешествий в 2026 году</div>
+        <div class="blog-excerpt">Казахстан открывает новые маршруты, Грузия — лидер по соотношению цена/впечатление, а Япония снова доступна. Топ-10 направлений года.</div>
+        <a href="#" class="blog-read">Читать →</a>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="inner">
+    <div class="section-head reveal">
+      <div class="section-label">Галерея</div>
+      <h2 style="color:white">Мгновения <em style="color:#c9a84c">путешествий</em></h2>
+    </div>
+  </div>
+  <div class="gallery-slider" id="gallerySlider">
+    <div class="gallery-track" id="galleryTrack"></div>
+    <div class="slider-arrows">
+      <button class="arrow-btn" onclick="slideGallery(-1)">←</button>
+      <button class="arrow-btn" onclick="slideGallery(1)">→</button>
+    </div>
+  </div>
+  <div class="slider-nav" id="sliderNav"></div>
+</section>
+ 
+<!-- BOOKING -->
+<section id="booking">
+  <div class="section-head reveal">
+    <div class="section-label">Бронирование</div>
+    <h2>Начните <em style="color:#c9a84c">путешествие</em></h2>
+    <p class="section-intro">Оставьте заявку — наш менеджер свяжется с вами в течение 30 минут.</p>
+  </div>
+  <div class="booking-layout">
+    <div class="booking-perks reveal">
+      <div class="perk">
+        <div class="perk-icon">🛡️</div>
+        <div>
+          <div class="perk-title">Гарантия лучшей цены</div>
+          <div class="perk-desc">Найдёте дешевле — вернём разницу. Без вопросов, в течение 48 часов.</div>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">🎯</div>
+        <div>
+          <div class="perk-title">Персональный менеджер</div>
+          <div class="perk-desc">Один человек ведёт вас от выбора тура до возвращения домой.</div>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">↩️</div>
+        <div>
+          <div class="perk-title">Бесплатная отмена</div>
+          <div class="perk-desc">Отмените бронирование за 14 дней — полный возврат средств.</div>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">🌐</div>
+        <div>
+          <div class="perk-title">Поддержка 24/7</div>
+          <div class="perk-desc">Мы на связи в любое время, в любой точке мира. Звоните — ответим.</div>
+        </div>
+      </div>
+    </div>
+    <div class="booking-form reveal reveal-delay-2">
+      <form id="bookingForm" onsubmit="submitForm(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Имя</label>
+            <input type="text" id="f_name" placeholder="Ваше имя">
+            <div class="form-error" id="err_name">Введите имя</div>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="f_email" placeholder="email@example.com">
+            <div class="form-error" id="err_email">Введите корректный email</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Телефон</label>
+            <input type="tel" id="f_phone" placeholder="+996 700 000 000">
+          </div>
+          <div class="form-group">
+            <label>Дата поездки</label>
+            <input type="date" id="f_date">
+            <div class="form-error" id="err_date">Выберите дату</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Направление</label>
+          <select id="f_dest">
+            <option value="">— выберите страну —</option>
+            <option>🇮🇹 Италия</option>
+            <option>🇯🇵 Япония</option>
+            <option>🇹🇭 Таиланд</option>
+            <option>🇨🇭 Швейцария</option>
+            <option>🇲🇦 Марокко</option>
+            <option>🇮🇸 Исландия</option>
+            <option>🇵🇪 Перу</option>
+            <option>🇰🇬 Кыргызстан</option>
+          </select>
+          <div class="form-error" id="err_dest">Выберите направление</div>
+        </div>
+        <div class="form-group">
+          <label>Комментарий</label>
+          <input type="text" id="f_comment" placeholder="Пожелания, вопросы…">
+        </div>
+        <button type="submit" class="btn-submit" id="submitBtn">Отправить заявку</button>
+        <div class="form-success" id="formSuccess">
+          ✅ Заявка принята! Свяжемся с вами в течение 30 минут.
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+ 
+<!-- CONTACTS -->
+<section id="contacts">
+  <div class="section-head reveal">
+    <div class="section-label">Контакты</div>
+    <h2>Свяжитесь <em>с нами</em></h2>
+  </div>
+  <div class="contacts-grid">
+    <div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label">Адрес</div>
+          <div class="contact-value">Бишкек, пр. Чуй 123, офис 5</div>
+        </div>
+      </div>
+      <div class="contact-item reveal reveal-delay-1">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label">Телефон</div>
+          <div class="contact-value">+996 700 123 456</div>
+        </div>
+      </div>
+      <div class="contact-item reveal reveal-delay-2">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-value">hello@wanderlust.kg</div>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">⏰</div>
+        <div>
+          <div class="contact-label">Режим работы</div>
+          <div class="contact-value">Пн–Пт 9:00–19:00, Сб 10:00–16:00</div>
+        </div>
+      </div>
+      <div class="socials reveal">
+        <a href="#" class="social-btn" title="Instagram">📸</a>
+        <a href="#" class="social-btn" title="Telegram">✈</a>
+        <a href="#" class="social-btn" title="WhatsApp">💬</a>
+        <a href="#" class="social-btn" title="Facebook">🌐</a>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <div class="map-placeholder">🗺️</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="logo">Wander<span>lust</span></a>
+  <div class="footer-links">
+    <a href="#destinations">Направления</a>
+    <a href="#tours">Туры</a>
+    <a href="#blog">Блог</a>
+    <a href="#contacts">Контакты</a>
+  </div>
+  <div class="footer-copy">© 2026 Wanderlust. Все права защищены.</div>
+</footer>
+ 
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">×</button>
+    <h3 id="modalTitle">Тур</h3>
+    <p id="modalDesc">Описание тура</p>
+    <div class="modal-form">
+      <input type="text" placeholder="Ваше имя">
+      <input type="email" placeholder="Email">
+      <button class="btn-primary" onclick="alert('Заявка отправлена! 🎉'); document.getElementById('modalOverlay').classList.remove('open')">Забронировать тур</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+// ── DATA ──
+const destinations = [
+  { name:'Амальфитанское побережье', region:'Европа · Италия', tag:'море', badge:'ТОП', emoji:'🏛️', bg:'linear-gradient(135deg,#d4a5a5,#9b8ea0)', desc:'Живописные скалы, лазурное море и паста с морепродуктами — Италия на максимуме.', rating:5, price:'от $890' },
+  { name:'Токио', region:'Азия · Япония', tag:'города', badge:'NEW', emoji:'🏯', bg:'linear-gradient(135deg,#fcc2c3,#f5a5a5)', desc:'Неон, суши, храмы и самый современный город в мире. Уникальный контраст.', rating:5, price:'от $1 200' },
+  { name:'Острова Таиланда', region:'Азия · Таиланд', tag:'море', badge:'Хит', emoji:'🌴', bg:'linear-gradient(135deg,#a8e6cf,#56ab2f)', desc:'Белоснежные пляжи, слоны и лучший street food в Юго-Восточной Азии.', rating:4, price:'от $640' },
+  { name:'Швейцарские Альпы', region:'Европа · Швейцария', tag:'горы', badge:'Премиум', emoji:'⛷️', bg:'linear-gradient(135deg,#e0eafc,#cfdef3)', desc:'Горнолыжные курорты, шоколад и абсолютная идиллия. Дорого и того стоит.', rating:5, price:'от $1 800' },
+  { name:'Марракеш', region:'Африка · Марокко', tag:'бюджет', badge:'Горящий', emoji:'🕌', bg:'linear-gradient(135deg,#f7971e,#ffd200)', desc:'Медина, специи, яркие краски медресе — Африка доступна как никогда.', rating:4, price:'от $420' },
+  { name:'Исландия', region:'Европа · Исландия', tag:'горы', badge:'Уникально', emoji:'🌋', bg:'linear-gradient(135deg,#667eea,#764ba2)', desc:'Северное сияние, гейзеры, водопады и абсолютная пустота — перезагрузка.', rating:5, price:'от $1 100' },
+  { name:'Мачу-Пикчу', region:'Америка · Перу', tag:'горы', badge:'Вau', emoji:'🗿', bg:'linear-gradient(135deg,#56ab2f,#a8e063)', desc:'Цитадель инков на высоте 2 430 м. Одно из 7 чудес света — и это правда.', rating:5, price:'от $980' },
+  { name:'Иссык-Куль', region:'Азия · Кыргызстан', tag:'бюджет', badge:'Рядом', emoji:'🏔️', bg:'linear-gradient(135deg,#2980b9,#6dd5fa)', desc:'Горное озеро, чистый воздух, юрты — и никаких виз. Идеально на выходные.', rating:4, price:'от $120' },
+];
+ 
+const tours = [
+  {
+    name:'Сердце Италии', emoji:'🍕', days:7, price:'$1 490',
+    itinerary:[
+      { d:1, title:'Прибытие в Рим', desc:'Колизей, Форум, ужин у Тибра' },
+      { d:2, title:'Ватикан и Тиволи', desc:'Собор Св. Петра и сады Адриана' },
+      { d:3, title:'Флоренция', desc:'Уффици, Давид Микеланджело' },
+      { d:5, title:'Тоскана', desc:'Сиена, Сан-Джиминьяно, виноградники' },
+    ]
+  },
+  {
+    name:'Сакура в Японии', emoji:'🌸', days:10, price:'$2 190',
+    itinerary:[
+      { d:1, title:'Токио', desc:'Асакуса, Синдзюку, рынок Цукидзи' },
+      { d:3, title:'Никко & Хаконе', desc:'Горы, онсэн, вид на Фудзи' },
+      { d:6, title:'Киото', desc:'Фусими Инари, Арасияма, гейши' },
+      { d:9, title:'Осака — Нара', desc:'Олени, замок, мясо тако-яки' },
+    ]
+  },
+  {
+    name:'Тайская мечта', emoji:'🛕', days:8, price:'$890',
+    itinerary:[
+      { d:1, title:'Бангкок', desc:'Ват Пхо, Кхаосан, речные каналы' },
+      { d:3, title:'Чиангмай', desc:'Слоновий заповедник, ночной рынок' },
+      { d:5, title:'Краби', desc:'Скалы, морские каяки, пляж' },
+      { d:7, title:'Ко-Ланта', desc:'Снорклинг, закат, свежие морепродукты' },
+    ]
+  },
+];
+ 
+const gallery = [
+  { emoji:'🏔️', bg:'linear-gradient(135deg,#2c3e50,#4a6fa5)', caption:'Альпийские рассветы' },
+  { emoji:'🏖️', bg:'linear-gradient(135deg,#f7971e,#ffd200)', caption:'Тропические лагуны' },
+  { emoji:'🌆', bg:'linear-gradient(135deg,#fc4a1a,#f7b733)', caption:'Ночные горизонты' },
+  { emoji:'🌺', bg:'linear-gradient(135deg,#11998e,#38ef7d)', caption:'Тропические сады' },
+  { emoji:'🕌', bg:'linear-gradient(135deg,#c94b4b,#4b134f)', caption:'Восточная магия' },
+  { emoji:'❄️', bg:'linear-gradient(135deg,#89f7fe,#66a6ff)', caption:'Арктическое сияние' },
+  { emoji:'🌋', bg:'linear-gradient(135deg,#373b44,#4286f4)', caption:'Вулканические плато' },
+  { emoji:'🐘', bg:'linear-gradient(135deg,#d4a574,#c17b3a)', caption:'Сафари на рассвете' },
+];
+ 
+// ── RENDER DESTINATIONS ──
+function renderDest(filter) {
+  const grid = document.getElementById('destGrid');
+  const filtered = filter === 'all' ? destinations : destinations.filter(d => d.tag === filter);
+  grid.innerHTML = filtered.map(d => `
+    <div class="dest-card reveal">
+      <div class="dest-img">
+        <div class="dest-img-bg" style="background:${d.bg}">${d.emoji}</div>
+        <div class="dest-badge">${d.badge}</div>
+      </div>
+      <div class="dest-body">
+        <div class="dest-region">${d.region}</div>
+        <div class="dest-name">${d.name}</div>
+        <div class="dest-desc">${d.desc}</div>
+        <div class="dest-meta">
+          <div class="stars-rating">${'★'.repeat(d.rating)}${'☆'.repeat(5-d.rating)}</div>
+          <div class="dest-price">${d.price}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  observeReveal();
+}
+ 
+function filterDest(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDest(tag);
+}
+ 
+// ── RENDER TOURS ──
+function renderTours() {
+  document.getElementById('toursGrid').innerHTML = tours.map(t => `
+    <div class="tour-card reveal">
+      <div class="tour-header">
+        <div>
+          <span class="tour-emoji">${t.emoji}</span>
+          <div class="tour-name">${t.name}</div>
+          <div class="tour-duration">${t.days} дней</div>
+        </div>
+        <div class="tour-price">
+          <div class="tour-price-amount">${t.price}</div>
+          <div class="tour-price-label">за чел.</div>
+        </div>
+      </div>
+      <div class="tour-days">
+        ${t.itinerary.map(i => `
+          <div class="day-item">
+            <div class="day-num">${i.d}</div>
+            <div class="day-text"><strong>${i.title}</strong> — ${i.desc}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="tour-footer">
+        <button class="btn-book" onclick="openModal('${t.name}','${t.days} дней · ${t.price} за человека')">Забронировать</button>
+        <button class="btn-details" onclick="openModal('${t.name}','${t.days} дней · ${t.price} за человека')">Детали</button>
+      </div>
+    </div>
+  `).join('');
+}
+ 
+// ── RENDER GALLERY ──
+let currentSlide = 0;
+function renderGallery() {
+  const track = document.getElementById('galleryTrack');
+  const nav = document.getElementById('sliderNav');
+  track.innerHTML = gallery.map(g => `
+    <div class="gallery-item">
+      <div class="gallery-item-bg" style="background:${g.bg}">${g.emoji}</div>
+      <div class="gallery-overlay"><div class="gallery-caption">${g.caption}</div></div>
+    </div>
+  `).join('');
+  nav.innerHTML = gallery.map((_,i) => `<button class="nav-dot ${i===0?'active':''}" onclick="goToSlide(${i})"></button>`).join('');
+}
+ 
+function slideGallery(dir) {
+  const maxSlide = Math.max(0, gallery.length - 3);
+  currentSlide = Math.min(Math.max(0, currentSlide + dir), maxSlide);
+  updateSlider();
+}
+function goToSlide(i) {
+  currentSlide = Math.min(i, Math.max(0, gallery.length - 3));
+  updateSlider();
+}
+function updateSlider() {
+  const track = document.getElementById('galleryTrack');
+  const itemW = 340 + 24;
+  track.style.transform = `translateX(-${currentSlide * itemW}px)`;
+  document.querySelectorAll('.nav-dot').forEach((d,i) => d.classList.toggle('active', i===currentSlide));
+}
+ 
+// ── STARS ──
+function generateStars() {
+  const container = document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s = document.createElement('div');
+    s.classList.add('star');
+    const size = Math.random()*2.5+.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*60}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    container.appendChild(s);
+  }
+}
+ 
+// ── SCROLL REVEAL ──
+function observeReveal() {
+  const els = document.querySelectorAll('.reveal:not(.visible)');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: .1 });
+  els.forEach(el => obs.observe(el));
+}
+ 
+// ── NAV ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+function toggleNav() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+ 
+// ── MODAL ──
+function openModal(title, desc) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalDesc').textContent = desc;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e) {
+  if(e.target === document.getElementById('modalOverlay'))
+    document.getElementById('modalOverlay').classList.remove('open');
+}
+ 
+// ── FORM ──
+function submitForm(e) {
+  e.preventDefault();
+  let valid = true;
+  const name = document.getElementById('f_name').value.trim();
+  const email = document.getElementById('f_email').value.trim();
+  const date = document.getElementById('f_date').value;
+  const dest = document.getElementById('f_dest').value;
+ 
+  const show = (id, v) => { document.getElementById(id).style.display = v ? 'block' : 'none'; };
+ 
+  show('err_name', !name); if(!name) valid=false;
+  show('err_email', !email || !email.includes('@')); if(!email || !email.includes('@')) valid=false;
+  show('err_date', !date); if(!date) valid=false;
+  show('err_dest', !dest); if(!dest) valid=false;
+ 
+  if(!valid) return;
+ 
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Отправка…';
+  setTimeout(() => {
+    document.getElementById('formSuccess').style.display = 'block';
+    btn.style.display = 'none';
+    document.getElementById('bookingForm').querySelectorAll('input,select').forEach(i => i.value='');
+  }, 1200);
+}
+ 
+// ── INIT ──
+generateStars();
+renderDest('all');
+renderTours();
+renderGallery();
+observeReveal();
+</script>
+</body>
+</html>
